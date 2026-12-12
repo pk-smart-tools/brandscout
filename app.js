@@ -287,15 +287,18 @@ const App = (() => {
 
   /* ---------- AI settings ---------- */
   function openAI() {
-    const s = R.settings() || {}; $('#ai-key').value = s.key || ''; $('#ai-model').value = s.model || 'gemini-2.5-flash'; $('#ai-msg').textContent = s.key ? 'A key is saved.' : ''; $('#dlg-ai').showModal();
+    const s = R.settings() || {}; $('#ai-key').value = s.key || ''; $('#ai-model').value = MODELS.includes(s.model) ? s.model : DEFAULT_MODEL; $('#ai-msg').textContent = s.key ? 'A key is saved.' : ''; $('#dlg-ai').showModal();
   }
   function wireAI() {
     $('#open-ai').onclick = openAI;
     const msg = (t, c) => { $('#ai-msg').textContent = t; $('#ai-msg').className = 'status ' + (c || ''); };
-    $('#ai-save').onclick = () => { const k = $('#ai-key').value.trim(); if (!k) { msg('Paste a key first.', 'err'); return; } R.saveSettings({ key: k, model: $('#ai-model').value }); msg('Saved.', 'ok'); render(); setTimeout(() => $('#dlg-ai').close(), 600); };
+    /* removes spaces, quotes or a "key=" label that can come along when a key is pasted */
+    const readKey = () => { const k = $('#ai-key').value.replace(/^\s*(GEMINI_API_KEY|key)\s*[=:]\s*/i, '').replace(/^["'\s]+|["'\s]+$/g, ''); $('#ai-key').value = k; return k; };
+    const keyOk = k => { if (!k) { msg('Paste a key first.', 'err'); return false; } if (!/^[A-Za-z0-9_\-.]{20,}$/.test(k)) { msg('This does not look like a Gemini key. Copy it again from Google AI Studio.', 'err'); return false; } return true; };
+    $('#ai-save').onclick = () => { const k = readKey(); if (!keyOk(k)) return; R.saveSettings({ key: k, model: $('#ai-model').value }); msg('Saved.', 'ok'); render(); setTimeout(() => $('#dlg-ai').close(), 600); };
     $('#ai-remove').onclick = () => { R.saveSettings(null); $('#ai-key').value = ''; msg('Key removed from this browser.', 'ok'); render(); };
     $('#ai-test').onclick = async () => {
-      const k = $('#ai-key').value.trim(); if (!k) { msg('Paste a key first.', 'err'); return; }
+      const k = readKey(); if (!keyOk(k)) return;
       const old = R.settings(); R.saveSettings({ key: k, model: $('#ai-model').value }); msg('Testing...');
       try { const r = await R.ask('Use Google Search to find the official website of the brand Gymshark. Reply only with JSON in ```json fences: {"website":""}'); msg('The key works. Google Search returned ' + r.sources.length + ' sources. Click Save.', 'ok'); }
       catch (e) { msg(e.message, 'err'); }
