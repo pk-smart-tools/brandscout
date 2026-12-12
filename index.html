@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrandScout AI · Find brands for concert partnerships</title>
+<meta name="description" content="An AI research agent that finds growing brands worldwide for concert marketing and sponsorship partnerships, with sources and dates for every fact.">
+<meta name="theme-color" content="#14112b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#" aria-label="BrandScout AI home"><img src="icon.svg" alt="" width="30" height="30"><span>BrandScout <b>AI</b></span></a>
+  <nav>
+    <button id="install" class="btn ghost sm" hidden>Install app</button>
+    <button id="open-ai" class="btn ghost sm">AI settings</button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Find growing brands ready for the concert stage.</h1>
+    <p>Pick a region and industries. BrandScout searches the web live, shows why each brand fits a concert partnership, and links every fact to its source and date.</p>
+  </section>
+
+  <section class="card search" aria-labelledby="s-h">
+    <h2 id="s-h" class="sr">New search</h2>
+    <form id="search">
+      <div class="row">
+        <label>Region
+          <select id="f-region"></select>
+        </label>
+        <label>How many brands
+          <select id="f-count"><option>5</option><option selected>8</option><option>10</option><option>12</option></select>
+        </label>
+      </div>
+      <fieldset id="c-box">
+        <legend>Countries <small>(optional, leave empty to cover the whole region)</small></legend>
+        <div id="f-countries" class="chips"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Industries</legend>
+        <div id="f-ind" class="chips"></div>
+      </fieldset>
+      <div class="actions">
+        <button class="btn primary big" type="submit" id="go">Find brands</button>
+        <span id="status" class="status" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="d-h">
+    <div class="dash-head">
+      <h2 id="d-h">Brand dashboard</h2>
+      <div class="dash-actions">
+        <button id="export" class="btn sm">Export to Excel</button>
+        <button id="clear" class="btn ghost sm">Clear unsaved</button>
+      </div>
+    </div>
+    <div id="stats" class="stats"></div>
+    <div class="filters" role="group" aria-label="Filters">
+      <input id="q" type="search" placeholder="Search brands" aria-label="Search brands">
+      <select id="x-region" aria-label="Filter by region"><option value="">All regions</option></select>
+      <select id="x-country" aria-label="Filter by country"><option value="">All countries</option></select>
+      <select id="x-ind" aria-label="Filter by industry"><option value="">All industries</option></select>
+      <select id="x-size" aria-label="Filter by company size"><option value="">Any size</option></select>
+      <select id="x-score" aria-label="Minimum score"><option value="0">Any score</option><option value="5">5 or more</option><option value="7">7 or more</option><option value="8">8 or more</option></select>
+      <label class="check"><input type="checkbox" id="x-saved"> Saved only</label>
+    </div>
+    <div id="list" class="list"></div>
+  </section>
+
+  <section class="card about" aria-labelledby="a-h">
+    <h2 id="a-h">How the research works</h2>
+    <ol>
+      <li><b>Live search.</b> Google Gemini searches Google for recent news on each brand: growth, new markets, launches, marketing pushes, Gen Z focus and sponsorships.</li>
+      <li><b>Every fact has a link and a date.</b> A green tick means the link's website appeared in Google's own search results. An amber mark means the AI gave the link but Google did not return it, so check it before you use it.</li>
+      <li><b>Nothing is guessed.</b> When a fact such as a marketing head could not be found, the app says "Not found in sources" and gives you a LinkedIn search link instead of a name.</li>
+      <li><b>Cross check.</b> Company size, CEO, founders and LinkedIn pages are also checked against Wikidata, an open database, when the brand is listed there.</li>
+      <li><b>Score out of 10.</b> A clear formula, shown for each brand: youth appeal of the industry, Gen Z evidence, sponsorship history, growth, launches, how recent the news is, and company size.</li>
+    </ol>
+    <p class="muted">Your Gemini key and saved brands stay in this browser only. Results are research leads: confirm details before contacting anyone.</p>
+  </section>
+</main>
+
+<footer class="foot">BrandScout AI · Research sources: Google Search via Gemini, Wikidata · <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free Gemini key</a></footer>
+
+<dialog id="dlg-ai">
+  <form method="dialog" id="ai-form">
+    <h2>AI settings</h2>
+    <p>BrandScout uses your own free Google Gemini key. It stays in this browser and is sent only to Google.</p>
+    <ol class="steps">
+      <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> and sign in with a Google account.</li>
+      <li>Click <b>Create API key</b> and copy it.</li>
+      <li>Paste it below and click Save.</li>
+    </ol>
+    <label>Gemini API key<input id="ai-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key"></label>
+    <label>Model
+      <select id="ai-model">
+        <option value="gemini-2.5-flash">Gemini 2.5 Flash (recommended, free)</option>
+        <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite (fastest)</option>
+        <option value="gemini-2.5-pro">Gemini 2.5 Pro (most careful, lower free limit)</option>
+      </select>
+    </label>
+    <p id="ai-msg" class="status" role="status"></p>
+    <div class="actions end">
+      <button type="button" id="ai-remove" class="btn ghost">Remove key</button>
+      <button type="button" id="ai-test" class="btn">Test key</button>
+      <button type="submit" value="cancel" class="btn ghost">Close</button>
+      <button type="button" id="ai-save" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-brand" class="wide">
+  <div id="brand-body"></div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="research.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
